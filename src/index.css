@@ -1,0 +1,37 @@
+@import '@fontsource-variable/big-shoulders';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/600.css';
+@import 'tailwindcss';
+
+@theme {
+  --color-steel-950: #101216;
+  --color-steel-900: #16181d;
+  --color-steel-850: #1c1f26;
+  --color-steel-800: #262a33;
+  --color-steel-700: #343945;
+  --color-ink: #e9e6dd;
+  --color-ink-muted: #9aa0ab;
+  --color-ink-faint: #6c7280;
+  --color-brass: #c9a24b;
+  --color-brass-chart: #b08b38;
+  --color-brass-dark: #8a6b2e;
+  --color-danger: #d96a5f;
+  --font-display: 'Big Shoulders Variable', 'Arial Narrow', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+}
+
+html {
+  background: var(--color-steel-900);
+}
+
+body {
+  @apply bg-steel-900 text-ink antialiased;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Skondensowany display: wersaliki z lekkim trackingiem */
+.display {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}

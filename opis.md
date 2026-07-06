@@ -62,12 +62,24 @@ czasowych i przepodpisywania jak przy natywnym sideloadzie na iOS.
 - **Backup lokalny** — eksport/import pliku z danymi (ważne przy PWA/offline).
 - **Tagi/kategorie broni** (np. pistolet, karabin, myśliwska, sportowa).
 
-## Otwarte pytania na jutro
-- Czy na start robimy jednego usera bez logowania (prościej), czy od razu
-  z Supabase Auth (żeby nie przerabiać modelu danych później, gdy dojdzie
-  udostępnianie)?
-- Czy offline jest potrzebny od razu, czy można zacząć "online-only" i dodać
-  cache później?
+## Decyzje (2026-07-06)
+- **Auth od razu** — Supabase Auth (e-mail + hasło) od pierwszego dnia,
+  model danych z `user_id` + RLS.
+- **Online-only na start** — PWA cache'uje tylko statyczne pliki; offline
+  (IndexedDB + sync) ewentualnie później.
+- **Koszt amunicji**: opcjonalna cena za nabój przy wpisie strzelania.
+  Magazyn amunicji (zakupy jako osobna encja) — później.
+- **Zakres MVP**: tagi/kategorie broni, wykresy statystyk, log konserwacji
+  (z licznikiem strzałów od ostatniego czyszczenia).
+- **Zamiast zdjęć** — ikona wg typu broni (pistolet / karabin / strzelba).
+  Zdjęcia (Supabase Storage) ewentualnie później.
+- **Tylko mobile** — na desktopie (myszka + szeroki ekran) apka pokazuje
+  ekran blokady z kodem QR do otwarcia na telefonie (`MobileGate`).
 
+## Konfiguracja Supabase
+- Project URL i publishable key — w pliku `.env` (poza gitem, wzór w
+  `.env.example`).
+- **UWAGA:** hasło do bazy było wcześniej zacommitowane w tym pliku —
+  zostało usunięte, ale siedzi w historii gita. **Trzeba je zrotować**
+  w panelu Supabase (Settings → Database → Reset database password).
 
-haslo do projektu supabase - fhcKvJO9llUYUvnf

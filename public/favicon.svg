@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#16181D"/>
+  <!-- pocisk -->
+  <path d="M256 84 C 236 116 222 156 222 196 L 290 196 C 290 156 276 116 256 84 Z" fill="#8A6B2E"/>
+  <!-- łuska -->
+  <rect x="222" y="204" width="68" height="176" fill="#C9A24B"/>
+  <!-- kryza -->
+  <rect x="212" y="388" width="88" height="26" rx="6" fill="#C9A24B"/>
+  <!-- odblask na łusce -->
+  <rect x="234" y="204" width="10" height="176" fill="#E0C070"/>
+</svg>
