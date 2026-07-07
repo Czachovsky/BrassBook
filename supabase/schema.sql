@@ -11,6 +11,8 @@ create table weapons (
   caliber text not null,
   purchase_date date,
   purchase_price numeric(10, 2),
+  sale_date date,
+  sale_price numeric(10, 2),
   notes text,
   created_at timestamptz not null default now()
 );

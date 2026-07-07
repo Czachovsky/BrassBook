@@ -14,8 +14,9 @@ export default defineConfig({
         name: 'BrassBook',
         short_name: 'BrassBook',
         description: 'Prywatny rejestr broni i amunicji',
-        theme_color: '#1c1917',
-        background_color: '#1c1917',
+        lang: 'pl',
+        theme_color: '#16181d',
+        background_color: '#16181d',
         display: 'standalone',
         icons: [
           { src: 'pwa-192.png', sizes: '192x192', type: 'image/png' },

@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import QRCode from 'qrcode'
+import { Credit } from './Credit'
 
 /**
  * Telefon/tablet: dotyk (pointer: coarse) albo wąski ekran.
@@ -48,6 +49,7 @@ export default function MobileGate({ children }: { children: ReactNode }) {
         />
       )}
       <p className="font-mono text-xs text-ink-faint">{window.location.origin}</p>
+      <Credit />
     </div>
   )
 }

@@ -10,7 +10,7 @@ import {
   YAxis,
 } from 'recharts'
 import { supabase } from '../lib/supabase'
-import type { RangeSession, Weapon } from '../lib/types'
+import { isSold, type RangeSession, type Weapon } from '../lib/types'
 import { formatDate, formatNum, formatPln } from '../lib/format'
 import { WeaponIcon } from '../components/WeaponIcon'
 
@@ -66,7 +66,8 @@ export default function Dashboard() {
       (acc, s) => acc + (s.price_per_round != null ? s.rounds_fired * s.price_per_round : 0),
       0,
     )
-    const weaponCost = weapons.reduce((acc, w) => acc + (w.purchase_price ?? 0), 0)
+    const ownedWeapons = weapons.filter((w) => !isSold(w))
+    const weaponCost = ownedWeapons.reduce((acc, w) => acc + (w.purchase_price ?? 0), 0)
 
     // Naboje na miesiąc — ostatnie 12 miesięcy
     const months: { key: string; label: string; rounds: number }[] = []
@@ -93,7 +94,16 @@ export default function Dashboard() {
       ? weapons.find((w) => w.id === lastSession.weapon_id)
       : undefined
 
-    return { totalRounds, roundsThisMonth, ammoCost, weaponCost, months, lastSession, lastWeapon }
+    return {
+      totalRounds,
+      roundsThisMonth,
+      ammoCost,
+      weaponCost,
+      ownedCount: ownedWeapons.length,
+      months,
+      lastSession,
+      lastWeapon,
+    }
   }, [weapons, sessions])
 
   if (loading) return <p className="py-10 text-center text-ink-muted">Wczytywanie…</p>
@@ -135,7 +145,7 @@ export default function Dashboard() {
         <StatTile
           label="Wartość arsenału"
           value={formatPln(stats.weaponCost)}
-          sub={`${weapons.length} szt. broni`}
+          sub={`${stats.ownedCount} szt. broni`}
         />
       </section>
 

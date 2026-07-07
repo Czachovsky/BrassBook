@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase'
 import {
   CATEGORY_LABELS,
   MAINTENANCE_LABELS,
+  isSold,
   type MaintenanceKind,
   type MaintenanceLog,
   type RangeSession,
@@ -35,6 +36,10 @@ export default function WeaponDetail() {
   const [maintKind, setMaintKind] = useState<MaintenanceKind>('cleaning')
   const [maintDate, setMaintDate] = useState(todayIso())
   const [maintNotes, setMaintNotes] = useState('')
+
+  const [showSale, setShowSale] = useState(false)
+  const [saleDate, setSaleDate] = useState(todayIso())
+  const [salePrice, setSalePrice] = useState('')
   const [error, setError] = useState<string | null>(null)
 
   const load = useCallback(async () => {
@@ -94,6 +99,31 @@ export default function WeaponDetail() {
     }
   }
 
+  async function sellWeapon(e: FormEvent) {
+    e.preventDefault()
+    setError(null)
+    const { error } = await supabase
+      .from('weapons')
+      .update({ sale_date: saleDate, sale_price: salePrice ? Number(salePrice) : null })
+      .eq('id', id!)
+    if (error) {
+      setError('Nie udało się zapisać sprzedaży: ' + error.message)
+    } else {
+      setShowSale(false)
+      load()
+    }
+  }
+
+  async function unsellWeapon() {
+    if (!confirm('Cofnąć sprzedaż i przywrócić broń do arsenału?')) return
+    const { error } = await supabase
+      .from('weapons')
+      .update({ sale_date: null, sale_price: null })
+      .eq('id', id!)
+    if (error) setError('Nie udało się cofnąć sprzedaży: ' + error.message)
+    else load()
+  }
+
   async function deleteWeapon() {
     if (!weapon) return
     if (!confirm(`Usunąć „${weapon.name}" razem ze wszystkimi wpisami strzelań i konserwacji?`)) return
@@ -124,7 +154,14 @@ export default function WeaponDetail() {
       <header className="flex items-center gap-4">
         <WeaponIcon category={weapon.category} className="h-9 w-[72px] shrink-0 text-brass" />
         <div className="min-w-0 flex-1">
-          <h1 className="display truncate text-2xl font-bold">{weapon.name}</h1>
+          <div className="flex items-center gap-2">
+            <h1 className="display truncate text-2xl font-bold">{weapon.name}</h1>
+            {isSold(weapon) && (
+              <span className="shrink-0 rounded-full border border-steel-700 bg-steel-800 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+                Sprzedana
+              </span>
+            )}
+          </div>
           <p className="text-sm text-ink-muted">
             {CATEGORY_LABELS[weapon.category]} · <span className="font-mono">{weapon.caliber}</span>
           </p>
@@ -137,6 +174,14 @@ export default function WeaponDetail() {
           {weapon.purchase_date ? formatDate(weapon.purchase_date) : 'data nieznana'}
           {weapon.purchase_price != null && (
             <> · <span className="font-mono">{formatPln(weapon.purchase_price)}</span></>
+          )}
+        </p>
+      )}
+      {isSold(weapon) && (
+        <p className="text-sm text-ink-muted">
+          Sprzedano: {weapon.sale_date ? formatDate(weapon.sale_date) : 'data nieznana'}
+          {weapon.sale_price != null && (
+            <> · <span className="font-mono">{formatPln(weapon.sale_price)}</span></>
           )}
         </p>
       )}
@@ -162,6 +207,15 @@ export default function WeaponDetail() {
         <Button variant="ghost" onClick={() => setShowMaintenance((v) => !v)}>
           Dodaj konserwację
         </Button>
+        {isSold(weapon) ? (
+          <Button variant="ghost" onClick={unsellWeapon}>
+            Cofnij sprzedaż
+          </Button>
+        ) : (
+          <Button variant="ghost" onClick={() => setShowSale((v) => !v)}>
+            Sprzedaj
+          </Button>
+        )}
         <Link
           to={`/weapons/${weapon.id}/edit`}
           className="rounded-md border border-steel-700 px-4 py-2 text-sm text-ink-muted hover:text-ink"
@@ -206,6 +260,31 @@ export default function WeaponDetail() {
         </form>
       )}
 
+      {showSale && !isSold(weapon) && (
+        <form
+          onSubmit={sellWeapon}
+          className="space-y-3 rounded-xl border border-steel-800 bg-steel-850 p-4"
+        >
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="Data sprzedaży">
+              <Input type="date" required value={saleDate} onChange={(e) => setSaleDate(e.target.value)} />
+            </Field>
+            <Field label="Cena sprzedaży (zł)">
+              <Input
+                type="number"
+                min="0"
+                step="0.01"
+                inputMode="decimal"
+                value={salePrice}
+                onChange={(e) => setSalePrice(e.target.value)}
+                placeholder="opcjonalnie"
+              />
+            </Field>
+          </div>
+          <Button type="submit">Oznacz jako sprzedaną</Button>
+        </form>
+      )}
+
       <section>
         <h2 className="display mb-2 text-lg font-semibold">Strzelania</h2>
         {sessions.length === 0 ? (
@@ -217,7 +296,7 @@ export default function WeaponDetail() {
               return (
                 <li
                   key={s.id}
-                  className="flex items-start gap-3 rounded-lg border border-steel-800 bg-steel-850 px-3 py-2"
+                  className="flex items-center gap-3 rounded-lg border border-steel-800 bg-steel-850 px-3 py-2"
                 >
                   <div className="min-w-0 flex-1">
                     <p className="text-sm text-ink">
@@ -234,13 +313,22 @@ export default function WeaponDetail() {
                       <p className="font-mono text-xs text-ink-faint">{formatPln(cost)}</p>
                     )}
                   </div>
-                  <button
-                    onClick={() => deleteSession(s)}
-                    className="p-1 text-ink-faint hover:text-danger"
-                    aria-label="Usuń wpis"
-                  >
-                    ×
-                  </button>
+                  <div className="flex items-center gap-1">
+                    <Link
+                      to={`/log/${s.id}/edit`}
+                      className="p-1 text-xs text-ink-faint hover:text-ink"
+                      aria-label="Edytuj wpis"
+                    >
+                      Edytuj
+                    </Link>
+                    <button
+                      onClick={() => deleteSession(s)}
+                      className="p-1 text-xs text-ink-faint hover:text-danger"
+                      aria-label="Usuń wpis"
+                    >
+                      ×
+                    </button>
+                  </div>
                 </li>
               )
             })}

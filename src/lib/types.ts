@@ -22,9 +22,14 @@ export interface Weapon {
   caliber: string
   purchase_date: string | null
   purchase_price: number | null
+  sale_date: string | null
+  sale_price: number | null
   notes: string | null
   created_at: string
 }
+
+/** Broń uznajemy za sprzedaną, gdy ma ustawioną datę sprzedaży. */
+export const isSold = (w: Pick<Weapon, 'sale_date'>) => w.sale_date != null
 
 export interface RangeSession {
   id: string

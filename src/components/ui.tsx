@@ -7,12 +7,12 @@ import type {
 } from 'react'
 
 const fieldBase =
-  'w-full rounded-md bg-steel-850 border border-steel-700 px-3 py-2 text-ink ' +
+  'w-full min-w-0 rounded-md bg-steel-850 border border-steel-700 px-3 py-2 text-ink ' +
   'placeholder:text-ink-faint focus:outline-none focus:border-brass focus:ring-1 focus:ring-brass'
 
 export function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <label className="block">
+    <label className="block min-w-0">
       <span className="mb-1 block text-xs font-medium uppercase tracking-wider text-ink-muted">
         {label}
       </span>

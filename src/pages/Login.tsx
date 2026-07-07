@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { Button, ErrorNote, Field, Input } from '../components/ui'
+import { Credit } from '../components/Credit'
 
 export default function Login() {
   const [mode, setMode] = useState<'signin' | 'signup'>('signin')
@@ -79,6 +80,8 @@ export default function Login() {
       >
         {mode === 'signin' ? 'Nie masz konta? Załóż je' : 'Masz już konto? Zaloguj się'}
       </button>
+
+      <Credit className="mt-10" />
     </div>
   )
 }

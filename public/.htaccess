@@ -1,0 +1,50 @@
+# BrassBook — konfiguracja Apache dla SPA (React Router) + PWA
+
+# --- Routing: wszystko, co nie jest plikiem, do index.html ---
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # wymuś HTTPS (PWA i tak wymaga; odkomentuj, jeśli serwer nie robi tego sam)
+  # RewriteCond %{HTTPS} !=on
+  # RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+  # istniejące pliki i katalogi serwuj normalnie
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+
+  # reszta (np. /weapons/123) -> index.html, routing przejmuje React
+  RewriteRule ^ index.html [L]
+</IfModule>
+
+# --- Typy MIME (starsze Apache nie znają .webmanifest) ---
+<IfModule mod_mime.c>
+  AddType application/manifest+json .webmanifest
+  AddType image/svg+xml .svg
+  AddType font/woff2 .woff2
+</IfModule>
+
+# --- Cache ---
+<IfModule mod_headers.c>
+  # pliki z hashem w nazwie (assets/index-Ab12Cd34.js itp.) — cache na rok
+  <FilesMatch "-[A-Za-z0-9_-]{8,}\.(js|css|woff2)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+
+  # wejście do apki i service worker zawsze świeże,
+  # inaczej po deployu użytkownicy widzieliby starą wersję
+  <FilesMatch "^(index\.html|sw\.js|manifest\.webmanifest)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
+
+# --- Kompresja ---
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript application/json application/manifest+json image/svg+xml
+</IfModule>
+
+# nie listuj zawartości katalogów
+<IfModule mod_autoindex.c>
+  Options -Indexes
+</IfModule>

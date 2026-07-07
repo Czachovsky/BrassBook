@@ -7,6 +7,7 @@ import Weapons from './pages/Weapons'
 import WeaponDetail from './pages/WeaponDetail'
 import WeaponForm from './pages/WeaponForm'
 import LogSession from './pages/LogSession'
+import Settings from './pages/Settings'
 
 export default function App() {
   const { session, loading } = useAuth()
@@ -37,6 +38,8 @@ export default function App() {
         <Route path="/weapons/:id" element={<WeaponDetail />} />
         <Route path="/weapons/:id/edit" element={<WeaponForm />} />
         <Route path="/log" element={<LogSession />} />
+        <Route path="/log/:id/edit" element={<LogSession />} />
+        <Route path="/settings" element={<Settings />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

@@ -1,11 +1,13 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
-import type { Weapon } from '../lib/types'
+import type { RangeSession, Weapon } from '../lib/types'
 import { todayIso } from '../lib/format'
 import { Button, ErrorNote, Field, Input, Select, Textarea } from '../components/ui'
 
 export default function LogSession() {
+  const { id } = useParams()
+  const editing = Boolean(id)
   const [params] = useSearchParams()
   const navigate = useNavigate()
 
@@ -27,23 +29,45 @@ export default function LogSession() {
       .then(({ data }) => {
         const list = (data as Weapon[]) ?? []
         setWeapons(list)
-        // bez preselekcji z URL: domyślnie pierwsza broń
-        setWeaponId((current) => current || (list[0]?.id ?? ''))
+        // przy dodawaniu: domyślnie pierwsza broń; przy edycji broń ustawia efekt niżej
+        if (!editing) setWeaponId((current) => current || (list[0]?.id ?? ''))
       })
-  }, [])
+  }, [editing])
+
+  useEffect(() => {
+    if (!id) return
+    supabase
+      .from('range_sessions')
+      .select('*')
+      .eq('id', id)
+      .single()
+      .then(({ data }) => {
+        const s = data as RangeSession | null
+        if (!s) return
+        setWeaponId(s.weapon_id)
+        setDate(s.session_date)
+        setRounds(String(s.rounds_fired))
+        setPricePerRound(s.price_per_round != null ? String(s.price_per_round) : '')
+        setLocation(s.location ?? '')
+        setNotes(s.notes ?? '')
+      })
+  }, [id])
 
   async function submit(e: FormEvent) {
     e.preventDefault()
     setError(null)
     setBusy(true)
-    const { error } = await supabase.from('range_sessions').insert({
+    const row = {
       weapon_id: weaponId,
       session_date: date,
       rounds_fired: Number(rounds),
       price_per_round: pricePerRound ? Number(pricePerRound) : null,
       location: location.trim() || null,
       notes: notes.trim() || null,
-    })
+    }
+    const { error } = editing
+      ? await supabase.from('range_sessions').update(row).eq('id', id!)
+      : await supabase.from('range_sessions').insert(row)
     if (error) {
       setError('Nie udało się zapisać: ' + error.message)
       setBusy(false)
@@ -62,7 +86,7 @@ export default function LogSession() {
 
   return (
     <div className="space-y-4">
-      <h1 className="display text-2xl font-bold">Zapisz strzelanie</h1>
+      <h1 className="display text-2xl font-bold">{editing ? 'Edytuj strzelanie' : 'Zapisz strzelanie'}</h1>
 
       <form onSubmit={submit} className="space-y-4">
         <Field label="Broń">
@@ -126,7 +150,7 @@ export default function LogSession() {
 
         <div className="flex gap-3">
           <Button type="submit" disabled={busy} className="flex-1">
-            Zapisz wpis
+            {editing ? 'Zapisz zmiany' : 'Zapisz wpis'}
           </Button>
           <Button type="button" variant="ghost" onClick={() => navigate(-1)}>
             Anuluj
